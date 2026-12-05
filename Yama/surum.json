@@ -33,8 +33,8 @@
       "source_bytes": 42493434,
       "patched_bytes": 42493434,
       "source_sha256": "1b3c98f92dd4d54629af6f28d5ffba2920838220cd2b7cbcc2db291347de0aab",
-      "patched_sha256": "a4fdcf160ff69a3ee75ee24ad61022fa6368593813c185868004174bb8fb52ae",
-      "delta_sha256": "77dec65407acfc33e1fb15b8ba083739f650e502bb41e5d035bfed37168cbc67"
+      "patched_sha256": "f7073349810b3f3eb833fa66aadff783d79e3babd5d4c423010b09c9d2434ba1",
+      "delta_sha256": "a4d1c401630b55860c2fa0617b7717a5e7495a80362a7b48abcbd28e6a4e9c2f"
     },
     {
       "name": "sdf-A-0069.sdfdata",
@@ -49,8 +49,8 @@
       "source_bytes": 94174665,
       "patched_bytes": 94174665,
       "source_sha256": "a5f0bbb7cadb91f3b3895e8c75cf8f0515f9128cb26a047236a762b1837dee94",
-      "patched_sha256": "fb8cdbf31f381bf4faab27ab690bd8daa0d0c5041756fb90a3527bfe4eb00ae1",
-      "delta_sha256": "37db2988062200b46bc58bf92ec7b36c635bd5ca6b5bb4265541085703411d93"
+      "patched_sha256": "29a15599cc651a5b9793774e56068930122b161d4800387fa43ad45e06d49ccf",
+      "delta_sha256": "89db130c651ac821f5b23e853d3553479080c4e9b77cb63ddff1d8535e675f36"
     },
     {
       "name": "sdf.sdftoc",

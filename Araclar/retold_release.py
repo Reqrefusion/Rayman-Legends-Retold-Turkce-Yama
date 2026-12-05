@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from struct import pack, Struct
 
+import retold_phoenix
+
 ARCHIVES = (
     "sdf-A-0010.sdfdata", "sdf-A-0011.sdfdata", "sdf-A-0013.sdfdata",
     "sdf-A-0068.sdfdata", "sdf-A-0069.sdfdata", "sdf-A-0070.sdfdata",
@@ -53,6 +55,16 @@ def make_delta(original: Path, patched: Path, destination: Path) -> dict:
 
 
 def build(originals: Path, game_data: Path, destination: Path, build_id: str) -> None:
+    try:
+        report = retold_phoenix.audit(game_data)
+    except ValueError as error:
+        raise ValueError("The patched archive index cannot read the Phoenix fonts.") from error
+    slug_fonts = {
+        name: font for name, font in report["fonts"].items()
+        if font["format"] == "Slug 7.20"
+    }
+    if len(slug_fonts) != 4 or any(font["missing_turkish"] for font in slug_fonts.values()):
+        raise ValueError("The release requires four Phoenix fonts with all Turkish letters.")
     destination.mkdir(parents=True, exist_ok=True)
     files = [make_delta(originals / name, game_data / name, destination / (name + ".delta"))
              for name in ARCHIVES]

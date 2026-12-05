@@ -31,7 +31,7 @@ py -3.14 Araclar/retold_phoenix.py --all-descriptors --report harf-denetimi.json
 py -3.14 Araclar/retold_phoenix_build.py .\hazir-fontlar
 ```
 
-`retold_release.py`, aynı Steam derlemesinin doğrulanmış özgün ve yamalı arşivlerinden yayımlanabilir yama farklarını üretir. Çıktısı Windows kurucusunun okuduğu `Yama` klasörüdür.
+`retold_release.py`, aynı Steam derlemesinin doğrulanmış özgün ve yamalı arşivlerinden yayımlanabilir yama farklarını üretir. Metin arşivlerini güncellerken yamalı Phoenix yazı tipi arşivlerini ve bunlarla eşleşen `sdf.sdftoc` dizinini birlikte kullan. Araç dört Phoenix yazı tipindeki altı Türkçe harfi ve dizinin bu yazı tiplerini okuyabildiğini doğrular. Çıktısı Windows kurucusunun okuduğu `Yama` klasörüdür.
 
 ```powershell
 py -3.14 Araclar/retold_release.py .\ozgun-arsivler .\yamali-arsivler .\Yama --build-id 26720422
