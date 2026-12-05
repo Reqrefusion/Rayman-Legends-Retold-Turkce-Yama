@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "steam_app_id": "4084710",
+  "steam_build_id": "26720422",
+  "language": "Français",
+  "files": [
+    {
+      "name": "sdf-A-0010.sdfdata",
+      "source_bytes": 26381754,
+      "patched_bytes": 26381754,
+      "source_sha256": "5849b845d89d13036102f7ebd17f9ddec60c7b0fcc220b8d6fc542d8b598ceb2",
+      "patched_sha256": "907637a302e84d2ab69151d3d9a7a4aad09331edc50bec24cdd4f26aa5fbeca3",
+      "delta_sha256": "a12c62829cd15b5cde2b59a884da7ef98fc43b9e6a2a8a2cc3ed83c52550dee8"
+    },
+    {
+      "name": "sdf-A-0011.sdfdata",
+      "source_bytes": 32540110,
+      "patched_bytes": 32540110,
+      "source_sha256": "2a2dc9c0a8b8731dd978da06f4952f64b2b48380f368791dbc96901b7a216a52",
+      "patched_sha256": "8a3dfb76c914c6e62a95b0b3cd9d82b7798d97132a8152cf37f4f99f5a7057d7",
+      "delta_sha256": "9c9e9c25a2d4e3a05069b1c9c3c3e38204159527f3afe707aa5219ae7b7eebe8"
+    },
+    {
+      "name": "sdf-A-0013.sdfdata",
+      "source_bytes": 50499112,
+      "patched_bytes": 50499112,
+      "source_sha256": "5038f7760b82b0ca51bc035a24b9d7129984cf3e6a1915bac1af40e2fb6a9272",
+      "patched_sha256": "f51953f922798fe9f1ba414caef3d4093dc43e16f864ec3703e59eb076670b95",
+      "delta_sha256": "310aa2fb12b4d8ca5be54f70d81ac4a7f69fa90e2279114f32017b6ccab6cd3a"
+    },
+    {
+      "name": "sdf-A-0068.sdfdata",
+      "source_bytes": 42493434,
+      "patched_bytes": 42493434,
+      "source_sha256": "1b3c98f92dd4d54629af6f28d5ffba2920838220cd2b7cbcc2db291347de0aab",
+      "patched_sha256": "a4fdcf160ff69a3ee75ee24ad61022fa6368593813c185868004174bb8fb52ae",
+      "delta_sha256": "77dec65407acfc33e1fb15b8ba083739f650e502bb41e5d035bfed37168cbc67"
+    },
+    {
+      "name": "sdf-A-0069.sdfdata",
+      "source_bytes": 140023401,
+      "patched_bytes": 140023401,
+      "source_sha256": "e5e90b3df6251bf04e8e372b332e0f28c2e8102a7777350daa22dea05b79e302",
+      "patched_sha256": "b4963ded4922208a3dd876eacf2fb8d4b888c1ffcb01897fecc4deeb51ebc18a",
+      "delta_sha256": "4b30d65d5c504b82b1e64a76859e77c0112c8267b8f96ed056d8fa2eb596435d"
+    },
+    {
+      "name": "sdf-A-0070.sdfdata",
+      "source_bytes": 94174665,
+      "patched_bytes": 94174665,
+      "source_sha256": "a5f0bbb7cadb91f3b3895e8c75cf8f0515f9128cb26a047236a762b1837dee94",
+      "patched_sha256": "fb8cdbf31f381bf4faab27ab690bd8daa0d0c5041756fb90a3527bfe4eb00ae1",
+      "delta_sha256": "37db2988062200b46bc58bf92ec7b36c635bd5ca6b5bb4265541085703411d93"
+    },
+    {
+      "name": "sdf.sdftoc",
+      "source_bytes": 18819456,
+      "patched_bytes": 18837457,
+      "source_sha256": "5bd1aab0cb481662481313265c3719f019bc9f1a66d0896072cb43da51e1e7f1",
+      "patched_sha256": "cf1dc4af7df9d7820a83f93519ace15f7576200ad610663572a41d7d2fb6af74",
+      "delta_sha256": "456efe8e0beae32cbb2e817a93ca287c5a85a01196c8026b4c435f473095bfbe"
+    }
+  ]
+}

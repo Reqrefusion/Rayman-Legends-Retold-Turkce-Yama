@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+cikarilan/
+hazir-fontlar/
+ozgun-arsivler/
+yamali-arsivler/
+retold-*-yedek/
+*.sdfdata
+*.sdftoc
