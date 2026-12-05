@@ -2,8 +2,8 @@
 from pathlib import Path
 from collections import Counter
 import argparse
-import json
 import re
+from ceviri_kontrol import parse_translation, translation_json
 import retold_sdf as sdf
 
 # Numbered slots denote complete, opaque game control icons and markup tokens.
@@ -779,7 +779,7 @@ def main():
     parser.add_argument("output",type=Path)
     parser.add_argument("--data",type=Path,default=sdf.GAME_DATA)
     args=parser.parse_args()
-    previous=json.loads(args.translations.read_text(encoding="utf-8"))
+    previous=parse_translation(args.translations.read_text(encoding="utf-8-sig"))
     _,_,raw=sdf.get_text_files(args.data)
     generated={}
     for name,data in raw.items():
@@ -811,7 +811,7 @@ def main():
         estimated_growth=sum(len(y.encode())-len(source[x].encode()) for x,y in rows)
         print(name,"changes",len(candidate),"protected originals",guards,
               "savings",saved,"net bytes before serialization",estimated_growth,flush=True)
-    args.output.write_text(json.dumps(generated,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+    args.output.write_text(translation_json(generated),encoding="utf-8")
 
 if __name__=="__main__":
     main()

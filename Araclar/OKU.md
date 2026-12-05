@@ -6,11 +6,14 @@ Yama aracının son kullanıcı için Python bağımlılığı yoktur. Buradaki 
 
 ```powershell
 py -3.14 Araclar/retold_sdf.py extract .\cikarilan
+py -3.14 Araclar/ceviri_kontrol.py Ceviri/turkce.json --bicimlendir
 py -3.14 Araclar/ceviri_kontrol.py Ceviri/turkce.json
 py -3.14 Araclar/retold_review.py Ceviri/turkce.json .\karsilastirma.json
 ```
 
 Araçlar varsayılan Steam kurulumuna bakar. Başka bir kitaplık için ilgili komutta `--data` ile oyunun `steambot/sdf/pc/data` klasörünü belirt. Metin araçlarının çoğunda bu seçenek alt komuttan önce gelir.
+
+`--bicimlendir` oyun dosyalarına ihtiyaç duymadan JSON'u UTF-8 olarak, iki boşluk girintiyle ve her kayıt ayrı satırda kaydeder. Metin kimlikleri, sıra, denetim simgeleri ve çeviri değerleri korunur. Normal denetim komutu biçimi, kimlikleri, yer tutucuları ve etiketleri kontrol eder.
 
 `retold_sdf.py` İngilizce kaynakları kişinin kendi oyun kurulumundan çıkarır. 
 `retold_review.py` Türkçe satırları İngilizce, Fransızca, Almanca, İtalyanca, İspanyolca ve Lehçe karşılıklarıyla eşler.
@@ -31,8 +34,16 @@ py -3.14 Araclar/retold_phoenix.py --all-descriptors --report harf-denetimi.json
 py -3.14 Araclar/retold_phoenix_build.py .\hazir-fontlar
 ```
 
-`retold_release.py`, aynı Steam derlemesinin doğrulanmış özgün ve yamalı arşivlerinden yayımlanabilir yama farklarını üretir. Metin arşivlerini güncellerken yamalı Phoenix yazı tipi arşivlerini ve bunlarla eşleşen `sdf.sdftoc` dizinini birlikte kullan. Araç dört Phoenix yazı tipindeki altı Türkçe harfi ve dizinin bu yazı tiplerini okuyabildiğini doğrular. Çıktısı Windows kurucusunun okuduğu `Yama` klasörüdür.
+`retold_release.py`, aynı Steam derlemesinin özgün ve yamalı arşivlerinden Windows kurucusunun okuduğu `Yama` klasörünü üretir. Varsayılan çeviri girdisi `Ceviri/turkce.json` dosyasıdır. Başka bir dosya için `--translation` kullan.
 
 ```powershell
 py -3.14 Araclar/retold_release.py .\ozgun-arsivler .\yamali-arsivler .\Yama --build-id 26720422
 ```
+
+## Daha önce karşılaşılan sorunlar
+
+- **GitHub’da tek satır JSON.** Eski hazırlama aracı çıktıyı tek satıra sıkıştırıyordu. `retold_tr_prepare.py` artık okunabilir biçimde yazar ve paketleyici bu biçimi denetler. Eski commit’lerde kaydedilen dosya tek satır görünmeye devam eder. [Güncel çeviri](../Ceviri/turkce.json)
+- **Türkçe harflerin bozulması.** Bir metin güncellemesi, yamalı Phoenix yazı tipi arşivleriyle özgün `sdf.sdftoc` dizinini bir arada bıraktı. Derlenmiş metin arşivlerini birleştirirken Phoenix yazı tipi arşivlerini ve onlarla üretilen yamalı `sdf.sdftoc` dosyasını birlikte al. Paketleyici dört Slug yazı tipinde `ĞğİıŞş` harflerini ve sıkıştırılmış sayfa uzunluklarının arşiv diziniyle eşleştiğini doğrular.
+- **GitHub’daki çeviriyle paketin farklı olması.** Paketleyici, Fransızca dil yuvasındaki dört metin tablosunu seçilen JSON’la karşılaştırır. Depolama için eklenen sondaki boşlukları ve Windows satır sonlarını karşılaştırmada yok sayar. Teknik yazı tipi örneğinde boşluk dolgusuna izin verir. Kaynakta `TBD` olarak kalan LOC8 yer tutucularını ayrı sayar. Başka bir fark varsa arşiv üretimini durdurur.
+
+Yayımlamadan önce aday ZIP’teki `Kur.cmd` ve `Geri-Al.cmd` dosyalarını temiz bir Steam arşivi kopyasında dene. Oyunda deneme yaparken arayüz ve altyazı için **Français** seç. Ana menüde Türkçe harfleri, bir düğme yönergesindeki simgeyi ve bir altyazıyı kontrol et.

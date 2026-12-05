@@ -1,13 +1,42 @@
 import csv
 from compression import zstd
+import json
 import struct
 from pathlib import Path
 import tempfile
 import unittest
 
+import ceviri_kontrol as translation
 import retold_bounded as bounded
 import retold_sdf as sdf
 import retold_slot as slot
+
+
+class TranslationFormattingTests(unittest.TestCase):
+    def test_format_preserves_ids_placeholders_and_line_breaks(self):
+        data = {name: {} for name in sdf.ASSETS}
+        data["menus.locpack"] = {"B": "Çıkış {0}\r\n  Şimdi", "A": "[HIGHLIGHT]ĞğİıŞş[/HIGHLIGHT]"}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "turkce.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "--bicimlendir"):
+                translation.read_translation(path)
+            translation.format_translation(path)
+            result = translation.read_translation(path)
+            self.assertEqual(result, data)
+            self.assertEqual(list(result["menus.locpack"]), ["B", "A"])
+            self.assertIn("\n    \"B\": \"Çıkış", path.read_text(encoding="utf-8"))
+
+    def test_formatter_rejects_duplicate_ids_without_writing(self):
+        data = {name: {} for name in sdf.ASSETS}
+        data["menus.locpack"] = {"id": "first"}
+        duplicate = json.dumps(data).replace('"id": "first"', '"id": "first", "id": "second"')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "turkce.json"
+            path.write_text(duplicate, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Yinelenen"):
+                translation.format_translation(path)
+            self.assertEqual(path.read_text(encoding="utf-8"), duplicate)
 
 class ZstandardTests(unittest.TestCase):
     def test_round_trip_of_all_padding_sizes_with_and_without_checksum(self):
