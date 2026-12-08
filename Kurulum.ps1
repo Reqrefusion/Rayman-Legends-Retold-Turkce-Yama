@@ -9,10 +9,16 @@ param(
 $ErrorActionPreference = 'Stop'
 $payload = Join-Path $PSScriptRoot 'Yama'
 $releasePath = Join-Path $payload 'surum.json'
-$archiveNames = @(
-    'sdf-A-0010.sdfdata', 'sdf-A-0011.sdfdata', 'sdf-A-0013.sdfdata',
-    'sdf-A-0068.sdfdata', 'sdf-A-0069.sdfdata', 'sdf-A-0070.sdfdata', 'sdf.sdftoc'
-)
+$archivesByBuild = @{
+    '26720422' = @(
+        'sdf-A-0010.sdfdata', 'sdf-A-0011.sdfdata', 'sdf-A-0013.sdfdata',
+        'sdf-A-0068.sdfdata', 'sdf-A-0069.sdfdata', 'sdf-A-0070.sdfdata', 'sdf.sdftoc'
+    )
+    '26941194' = @(
+        'sdf-A-0010.sdfdata', 'sdf-A-0011.sdfdata', 'sdf-A-0013.sdfdata',
+        'sdf-A-0071.sdfdata', 'sdf-A-0072.sdfdata', 'sdf-A-0073.sdfdata', 'sdf.sdftoc'
+    )
+}
 
 function Get-Hash([string] $File) {
     return (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -161,6 +167,9 @@ function Remove-Stage([string] $Directory, [string] $Parent) {
 function Invoke-Patch([string] $Data) {
     Assert-Directory $Data
     $release = Get-Content -LiteralPath $releasePath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $buildId = [string]$release.steam_build_id
+    if (-not $archivesByBuild.ContainsKey($buildId)) { throw 'Bu Steam derlemesi için arşiv listesi tanımlı değil.' }
+    $archiveNames = $archivesByBuild[$buildId]
     $fingerprint = Get-Hash $releasePath
     $entries = @{}
     foreach ($entry in $release.files) {
@@ -186,7 +195,9 @@ function Invoke-Patch([string] $Data) {
 
     Assert-Closed
     $parent = [IO.Path]::GetDirectoryName($Data)
-    $backup = Join-Path $parent 'retold-turkce-dagitim-yedek'
+    $backupName = 'retold-turkce-dagitim-yedek'
+    if ($buildId -ne '26720422') { $backupName += "-$buildId" }
+    $backup = Join-Path $parent $backupName
     $snapshotFile = Join-Path $backup 'onceki-dosyalar.json'
     $hasBackup = Test-Path -LiteralPath $backup -PathType Container
     if ($hasBackup) {

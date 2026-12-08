@@ -334,17 +334,38 @@ def slug_patch(data: bytes, offset: int, source_font: TTFont, merge_factor: int)
     used = len(texture_bytes.rstrip(b"\0"))
     live = max((y*curve_atlas.width+x+2 for x, y in old_locations), default=0)
     next_curve = max((used + 7) // 8, live)
-    working = Texture(0, curve_atlas.width, curve_atlas.height, 8)
+    outlines = []
+    for letter in phoenix.TURKISH:
+        normal_shape, advance = glyph_curves(source_font, letter)
+        outlines.append(((normal_shape, stroked(normal_shape)), advance))
+
+    # An expanded curve texture can use space reclaimed from the band texture.
+    # Retain the original descriptor extent and all existing curve coordinates.
+    curve_end = next_curve
+    for versions, _ in outlines:
+        for contours in versions:
+            for contour in contours:
+                count = len(contour) + 1
+                if curve_end % curve_atlas.width + count > curve_atlas.width:
+                    curve_end += curve_atlas.width - curve_end % curve_atlas.width
+                curve_end += count
+    curve_height = max(curve_atlas.height, (curve_end + curve_atlas.width - 1) // curve_atlas.width)
+    growth = (curve_height - curve_atlas.height) * curve_atlas.width * curve_atlas.stride
+    extra_band_rows, remainder = divmod(growth, freed)
+    band_height = band_atlas.height - 1 - extra_band_rows
+    if remainder or band_height <= 0:
+        raise ValueError("The Slug curve atlas cannot grow within the descriptor.")
+    texture_bytes.extend(b"\0" * growth)
+    working = Texture(0, curve_atlas.width, curve_height, curve_atlas.stride)
     new_groups = [[], []]
     new_records = [[], []]
-    for c in phoenix.TURKISH:
-        normal_shape, advance = glyph_curves(source_font, c)
-        for version, contours in enumerate((normal_shape, stroked(normal_shape))):
+    for versions, advance in outlines:
+        for version, contours in enumerate(versions):
             next_curve, bounds, bands = encode_curves(texture_bytes, working, next_curve, contours, coordinates)
             new_records[version].append(make_glyph(bounds, advance))
             new_groups[version].append(bands)
     groups = [*old_groups[0], *old_groups[1], *new_groups[0], *new_groups[1]]
-    variants, positions, new_band = pack_bands(groups, coordinates, band_atlas.width, band_atlas.height-1, merge_factor)
+    variants, positions, new_band = pack_bands(groups, coordinates, band_atlas.width, band_height, merge_factor)
 
     mutable = bytearray(data)
     pack_into("<I", mutable, header+20, old_count + len(phoenix.TURKISH))
@@ -373,17 +394,18 @@ def slug_patch(data: bytes, offset: int, source_font: TTFont, merge_factor: int)
         mutable[start:start+len(combined)*GLYPH_SIZE] = b"".join(combined)
 
     mutable[old_end+shift:curve_atlas.offset+shift] = data[old_end:curve_atlas.offset]
-    mutable[curve_atlas.offset+shift:band_atlas.offset+shift] = texture_bytes
-    new_band_start = band_atlas.offset + shift
+    new_band_start = band_atlas.offset + shift + growth
+    mutable[curve_atlas.offset+shift:new_band_start] = texture_bytes
     mutable[new_band_start:band_atlas.end] = new_band.ljust(band_atlas.end-new_band_start, b"\0")
+    pack_into("<I", mutable, offset+0x28, curve_height)
     pack_into("<I", mutable, offset+0x34, curve_atlas.offset+shift-offset)
     pack_into("<I", mutable, offset+0x4c, new_band_start-offset)
-    pack_into("<I", mutable, offset+0x40, band_atlas.height-1)
+    pack_into("<I", mutable, offset+0x40, band_height)
     if len(mutable) != len(data):
         raise ValueError("Slug descriptor length changed.")
 
-    new_band_atlas = Texture(new_band_start, band_atlas.width, band_atlas.height-1, 4)
-    new_curve_atlas = Texture(curve_atlas.offset+shift, curve_atlas.width, curve_atlas.height, 8)
+    new_band_atlas = Texture(new_band_start, band_atlas.width, band_height, band_atlas.stride)
+    new_curve_atlas = Texture(curve_atlas.offset+shift, curve_atlas.width, curve_height, curve_atlas.stride)
     for version, first in enumerate((normal, outline+stride)):
         for i, expected in enumerate(old_groups[version]+new_groups[version]):
             start = header + first + i * GLYPH_SIZE

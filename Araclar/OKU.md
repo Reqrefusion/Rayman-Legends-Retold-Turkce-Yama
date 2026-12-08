@@ -37,7 +37,7 @@ py -3.14 Araclar/retold_phoenix_build.py .\hazir-fontlar
 `retold_release.py`, aynı Steam derlemesinin özgün ve yamalı arşivlerinden Windows kurucusunun okuduğu `Yama` klasörünü üretir. Varsayılan çeviri girdisi `Ceviri/turkce.json` dosyasıdır. Başka bir dosya için `--translation` kullan.
 
 ```powershell
-py -3.14 Araclar/retold_release.py .\ozgun-arsivler .\yamali-arsivler .\Yama --build-id 26720422
+py -3.14 Araclar/retold_release.py .\ozgun-arsivler .\yamali-arsivler .\Yama --build-id 26941194
 ```
 
 ## Daha önce karşılaşılan sorunlar
@@ -47,3 +47,7 @@ py -3.14 Araclar/retold_release.py .\ozgun-arsivler .\yamali-arsivler .\Yama --b
 - **GitHub’daki çeviriyle paketin farklı olması.** Paketleyici, Fransızca dil yuvasındaki dört metin tablosunu seçilen JSON’la karşılaştırır. Depolama için eklenen sondaki boşlukları ve Windows satır sonlarını karşılaştırmada yok sayar. Teknik yazı tipi örneğinde boşluk dolgusuna izin verir. Kaynakta `TBD` olarak kalan LOC8 yer tutucularını ayrı sayar. Başka bir fark varsa arşiv üretimini durdurur.
 
 Yayımlamadan önce aday ZIP’teki `Kur.cmd` ve `Geri-Al.cmd` dosyalarını temiz bir Steam arşivi kopyasında dene. Oyunda deneme yaparken arayüz ve altyazı için **Français** seç. Ana menüde Türkçe harfleri, bir düğme yönergesindeki simgeyi ve bir altyazıyı kontrol et.
+
+## Steam 26941194 derlemesi
+
+Fransızca metin tabloları A-0071 ve A-0073 arşivlerinde. Eski arayüz için gereken bitmap kayıtları A-0072 ve A-0073 arşivlerinin IPK dizininden bulunur. Phoenix aracının ana Chelsea Market yazı tipine yer açmak için eğri dokusunu bir satır büyüttüğü durumda, bant dokusundan aynı alan geri kazanılır ve özgün gliflerin çizimleri doğrulanır. Bu derleme için geri alma yedeği ayrı bir klasöre kaydedilir.

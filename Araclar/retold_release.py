@@ -19,6 +19,10 @@ ARCHIVES = (
     "sdf-A-0068.sdfdata", "sdf-A-0069.sdfdata", "sdf-A-0070.sdfdata",
     "sdf.sdftoc",
 )
+ARCHIVES_BY_BUILD = {
+    "26720422": ARCHIVES,
+    "26941194": (*ARCHIVES[:3], "sdf-A-0071.sdfdata", "sdf-A-0072.sdfdata", "sdf-A-0073.sdfdata", "sdf.sdftoc"),
+}
 BLOCK_SIZE = 65536
 HEADER = Struct("<8sQQI")
 MAGIC = b"RETOLD01"
@@ -108,6 +112,9 @@ def verify_release_text(originals: Path, game_data: Path, translations: dict[str
 
 def build(originals: Path, game_data: Path, destination: Path, build_id: str,
           translation: Path = DEFAULT_TRANSLATION) -> None:
+    archives = ARCHIVES_BY_BUILD.get(build_id)
+    if archives is None:
+        raise ValueError(f"Steam derlemesi için arşiv listesi tanımlı değil. {build_id}")
     translations = read_translation(translation)
     try:
         verify_fonts(game_data)
@@ -117,7 +124,7 @@ def build(originals: Path, game_data: Path, destination: Path, build_id: str,
     print(f"{checked} çeviri kaydı denetlendi. Kaynakta bırakılan LOC8 TBD kaydı: {stock_tbd}.")
     destination.mkdir(parents=True, exist_ok=True)
     files = [make_delta(originals / name, game_data / name, destination / (name + ".delta"))
-             for name in ARCHIVES]
+             for name in archives]
     manifest = {"schema": 1, "steam_app_id": "4084710", "steam_build_id": build_id,
                 "language": "Français", "files": files}
     (destination / "surum.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",

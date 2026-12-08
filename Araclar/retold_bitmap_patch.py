@@ -5,6 +5,7 @@ from compression import zstd
 from dataclasses import dataclass
 from pathlib import Path
 import re
+from struct import unpack_from
 import zlib
 
 import retold_sdf as sdf
@@ -21,11 +22,13 @@ class InnerFile:
     compressed: bool
 
 
-PATCHES=(
-    InnerFile(b"bundle_snowdrop.ipkB",0x99ae30,11552,"font02.tfn.ckd",False),
-    InnerFile(b"fulllogic_snowdrop.ipkB",0x1543e0,3648,"font02.tfn.ckd",True),
-    InnerFile(b"_snowdrop.ipkB",0x14f8410,202688,"font02_0.tga.ckd",True),
+BITMAP_MEMBERS = (
+    (b"bundle_snowdrop.ipkB", "font02.tfn.ckd", False),
+    (b"fulllogic_snowdrop.ipkB", "font02.tfn.ckd", True),
+    (b"_snowdrop.ipkB", "font02_0.tga.ckd", True),
 )
+FONT_DIR = b"cache/itf_cooked/snowdrop/enginedata/misc/fonts/"
+
 
 
 def asset_for(tree: bytes, needle: bytes) -> sdf.Asset:
@@ -139,6 +142,28 @@ def apply_to_pages(inner,asset,pages,body,fit):
         spans.append((asset.archive,pos,frame.stored,encoded))
     return spans
 
+def locate_inner(source: Path, tree: bytes, package: bytes, name: str, compressed: bool) -> InnerFile:
+    asset = asset_for(tree, package)
+    first = next(selected_pages(source, asset, 0, 16))[2].payload
+    header_size, = unpack_from(">I", first, 12)
+    if first[:4] != bytes.fromhex("50ec12ba") or not 16 <= header_size <= min(asset.expanded, 16_000_000):
+        raise ValueError(f"Invalid IPK directory: {package!r}.")
+    head = b"".join(frame.payload for _, _, frame in selected_pages(source, asset, 0, header_size))[:header_size]
+    encoded = name.encode("ascii")
+    needle = FONT_DIR + len(encoded).to_bytes(4, "big") + encoded
+    start = head.find(needle)
+    if start < 28 or head.find(needle, start + len(needle)) != -1:
+        raise ValueError(f"The IPK font record is missing or ambiguous: {name}.")
+    expanded, packed = unpack_from(">II", head, start - 28)
+    offset, path_size = unpack_from(">QI", head, start - 12)
+    size = packed if compressed else expanded
+    allocated = (size + 15) & ~15
+    offset += header_size
+    if path_size != len(FONT_DIR) or bool(packed) != compressed or not size or offset + allocated > asset.expanded:
+        raise ValueError(f"The IPK font record has invalid bounds: {name}.")
+    return InnerFile(package, offset, allocated, name, compressed)
+
+
 def read_inner(source,tree,inner):
     asset=asset_for(tree,inner.package)
     stop=inner.offset+inner.allocated
@@ -181,13 +206,14 @@ def inner_patch(inner,asset,pages,length,replacement):
 
 def replacement(source: Path):
     _,tree,_=sdf.decode_index((source/sdf.TOC).read_bytes())
-    members=[read_inner(source,tree,inner) for inner in PATCHES]
+    targets = [locate_inner(source, tree, *member) for member in BITMAP_MEMBERS]
+    members = [read_inner(source, tree, inner) for inner in targets]
     bundle,logic,texture=(m[3] for m in members)
     if bundle[:len(logic)]!=logic or any(bundle[len(logic):]):
         raise ValueError("The legacy font maps must be identical.")
     atlas,map_data,_=retold_bitmap_font.patch(texture,logic)
     spans=[]
-    for inner,(asset,pages,length,_),changed in zip(PATCHES,members,(map_data,map_data,atlas)):
+    for inner,(asset,pages,length,_),changed in zip(targets,members,(map_data,map_data,atlas)):
         edits=inner_patch(inner,asset,pages,length,changed)
         for archive,offset,before,after in edits:
             record=sdf.Asset(inner.name,archive,offset,len(after),len(before),(0,0),(0,0))

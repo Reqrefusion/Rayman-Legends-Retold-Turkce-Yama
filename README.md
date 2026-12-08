@@ -2,11 +2,11 @@
 
 Rayman Legends Retold için Türkçe menü ve altyazı yaması. Bu sürüm, gözden geçirilen çeviriyi ve Türkçe harf düzeltmesini birlikte kurar. Paket, Türkçe metinlerle birlikte oyunun hazırladığı Phoenix yazı tiplerine eklenen **ĞğİıŞş** harflerini içerir.
 
-Bu sürüm Steam PC derlemesi **26720422** için hazırlandı. Herhangi bir arşiv farklıysa kurulum aracı dosyaları değiştirmeden durur.
+Bu sürüm Steam PC derlemesi **26941194** için hazırlandı. Herhangi bir arşiv farklıysa kurulum aracı dosyaları değiştirmeden durur.
 
 ## Kurulum
 
-Önceki dağıtım sürümü kuruluysa önce o paketin **Geri-Al.cmd** dosyasını çalıştır. Yeni paket doğrulanmış Steam arşivlerinden kurulur.
+Steam’i derleme **26941194**’e güncelledikten sonra bu paketi kur. Steam zaten bu derlemeyi kullanıyorsa ve kurucu bir arşiv uyuşmazlığı bildirirse önce Steam’den oyun dosyalarının bütünlüğünü doğrula.
 
 1. GitHub Releases bölümünden yama ZIP’ini indir ve bir klasöre çıkar.
 2. Oyun kapalıyken **Kur.cmd** dosyasını çalıştır. Araç Steam kitaplıklarında oyunu arar.

@@ -196,7 +196,7 @@ def aligned_legacy(before: list[sdf.Frame], host: bytes, english: bytes, changes
     profiles=[(profile,offset,rotation) for profile in preferred
               for offset in (0,8,-8,16,-16,24,-24,40,-40,72,-72)
               for rotation in (2,1,0)]
-    profiles.extend((profile,0,0) for profile in product(range(-28,-7,2),range(-20,1,3),(-18,-10,0,10)))
+    profiles.extend((profile,0,0) for profile in product(range(-90,-7,2),range(-20,1,3),(-18,-10,0,10)))
     tried=set()
     best=[]
     for profile,offset,rotation in profiles:
