@@ -22,6 +22,7 @@ ARCHIVES = (
 ARCHIVES_BY_BUILD = {
     "26720422": ARCHIVES,
     "26941194": (*ARCHIVES[:3], "sdf-A-0071.sdfdata", "sdf-A-0072.sdfdata", "sdf-A-0073.sdfdata", "sdf.sdftoc"),
+    "27387622": (*ARCHIVES[:3], "sdf-A-0071.sdfdata", "sdf-A-0072.sdfdata", "sdf-A-0073.sdfdata", "sdf.sdftoc"),
 }
 BLOCK_SIZE = 65536
 HEADER = Struct("<8sQQI")

@@ -18,6 +18,10 @@ $archivesByBuild = @{
         'sdf-A-0010.sdfdata', 'sdf-A-0011.sdfdata', 'sdf-A-0013.sdfdata',
         'sdf-A-0071.sdfdata', 'sdf-A-0072.sdfdata', 'sdf-A-0073.sdfdata', 'sdf.sdftoc'
     )
+    '27387622' = @(
+        'sdf-A-0010.sdfdata', 'sdf-A-0011.sdfdata', 'sdf-A-0013.sdfdata',
+        'sdf-A-0071.sdfdata', 'sdf-A-0072.sdfdata', 'sdf-A-0073.sdfdata', 'sdf.sdftoc'
+    )
 }
 
 function Get-Hash([string] $File) {

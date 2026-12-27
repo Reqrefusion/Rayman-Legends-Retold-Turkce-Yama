@@ -137,6 +137,40 @@ class LocalizationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sdf.compare_span(io.BytesIO(b"abc"),io.BytesIO(b"abe"),3)
 
+
+class IndexedLocalizationTests(unittest.TestCase):
+    def test_csv_preserves_exact_technical_records_and_appends_translations(self):
+        import retold_indexed as indexed
+        english = b"".join(sdf.make_csv_rows([["6","","",""],["3","","",""],
+            ["A","0","0","A long setting description here."],["T","0","0","ENTER_TEXT_HERE"],["B","0","0","Start"]]))
+        french = b"".join(sdf.make_csv_rows([["6","","",""],["2","","",""],
+            ["A","0","0","Description assez longue de ce paramètre."+" "*70],["T","0","0","ENTER_TEXT_HERE"]]))
+        changes = {"A":"Bu ayarın oldukça uzun açıklamasıdır ve örnek olarak yazılmıştır.", "B":"Başla"}
+        actual = indexed.csv_payload(french,english,changes,False)
+        self.assertEqual(len(actual),len(french))
+        records = sdf.texts("menus.locpack",actual)
+        self.assertEqual(records["T"],"ENTER_TEXT_HERE")
+        self.assertEqual({k:records[k].rstrip(" ") for k in changes},changes)
+
+    def test_loc8_keeps_other_languages_and_technical_rows(self):
+        import retold_indexed as indexed
+        first=struct.pack(">I",2)+sdf.make_loc8(struct.pack(">II",0,2),[(1,"Settings"),(2,"TBD")],b"")
+        french=sdf.make_loc8(struct.pack(">II",1,2),[(1,"Paramètres disponibles"),(2,"TBD")],b"")
+        data=first+french
+        patched=indexed.loc8_payload(data,data,{"1":"Ayarlar"},1)
+        self.assertEqual(len(patched),len(data))
+        self.assertEqual(slot.loc8_table(patched,0)[1],[(1,"Settings"),(2,"TBD")])
+        self.assertEqual(slot.loc8_table(patched,1)[1][1],(2,"TBD"))
+        self.assertEqual(slot.loc8_table(patched,1)[1][0][1].rstrip(),"Ayarlar")
+
+    def test_padding_rejects_overflow_without_mutating_text(self):
+        import retold_indexed as indexed
+        values=["Ayarlar","ENTER_TEXT_HERE"]
+        with self.assertRaises(ValueError):
+            indexed.pad_translation(values,-1,[0])
+        self.assertEqual(values,["Ayarlar","ENTER_TEXT_HERE"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

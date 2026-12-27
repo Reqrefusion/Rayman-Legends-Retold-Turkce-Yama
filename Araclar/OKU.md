@@ -37,7 +37,7 @@ py -3.14 Araclar/retold_phoenix_build.py .\hazir-fontlar
 `retold_release.py`, aynı Steam derlemesinin özgün ve yamalı arşivlerinden Windows kurucusunun okuduğu `Yama` klasörünü üretir. Varsayılan çeviri girdisi `Ceviri/turkce.json` dosyasıdır. Başka bir dosya için `--translation` kullan.
 
 ```powershell
-py -3.14 Araclar/retold_release.py .\ozgun-arsivler .\yamali-arsivler .\Yama --build-id 26941194
+py -3.14 Araclar/retold_release.py .\ozgun-arsivler .\yamali-arsivler .\Yama --build-id 27387622
 ```
 
 ## Daha önce karşılaşılan sorunlar
@@ -48,6 +48,19 @@ py -3.14 Araclar/retold_release.py .\ozgun-arsivler .\yamali-arsivler .\Yama --b
 
 Yayımlamadan önce aday ZIP’teki `Kur.cmd` ve `Geri-Al.cmd` dosyalarını temiz bir Steam arşivi kopyasında dene. Oyunda deneme yaparken arayüz ve altyazı için **Français** seç. Ana menüde Türkçe harfleri, bir düğme yönergesindeki simgeyi ve bir altyazıyı kontrol et.
 
-## Steam 26941194 derlemesi
+## Steam 27387622 derlemesi
 
 Fransızca metin tabloları A-0071 ve A-0073 arşivlerinde. Eski arayüz için gereken bitmap kayıtları A-0072 ve A-0073 arşivlerinin IPK dizininden bulunur. Phoenix aracının ana Chelsea Market yazı tipine yer açmak için eğri dokusunu bir satır büyüttüğü durumda, bant dokusundan aynı alan geri kazanılır ve özgün gliflerin çizimleri doğrulanır. Bu derleme için geri alma yedeği ayrı bir klasöre kaydedilir.
+
+### İndeksli sayfa paketleme
+
+27387622 derlemesinde eski sabit sıkıştırılmış sayfa sınırları LOC8 çevirisine yetmiyor. `retold_indexed.py` yeni sayfa uzunluklarını ve toplam sıkıştırılmış kaynak boyutunu SDF dizinine yazar; kaynak konumları, açılmış boyutları ve arşivlerin toplam boyutları aynı kalır. Diğer kaynakların baytları, teknik altyazı yer tutucuları ve diğer LOC8 dil tabloları değiştirilmez.
+
+Temiz arşivleri ayrı bir klasöre kopyaladıktan sonra, doğrulanmış ve hazırlanmış Phoenix kaynaklarını kullanarak:
+
+```powershell
+python Araclar/retold_indexed.py .\ozgun-arsivler .\yamali-arsivler Ceviri/turkce.json --prepared .\hazir-fontlar --compact .\kompakt-fontlar --charsets .\karakter-kumeleri
+python Araclar/retold_release.py .\ozgun-arsivler .\yamali-arsivler .\Yama --build-id 27387622
+```
+
+Bu derleme için 7645 çeviri kaydı, dört Phoenix Slug yazı tipi, üç karakter kümesi ve yedi arşivin kurulumu/geri alınması temiz bir kopya üzerinde doğrulandı. Oyun içi görüntü testi gerekli.
